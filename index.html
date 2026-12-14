@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0e0a18">
+<title>Кот-маг</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--abyss:#0e0a18;--dusk:#21173a;--line:#3a2d5c;--mist:#9a90bd;--ember:#e8a94d;--arcane:#6fd3ff;--serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--abyss);color:#f1ebff;font-family:var(--sans)}
+body{background:radial-gradient(ellipse at 50% 40%,#2e2056 0%,#171029 48%,var(--abyss) 82%)}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--arcane);outline-offset:2px}
+#app{height:100%;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px)}
+header{display:grid;gap:6px}
+.who{display:flex;justify-content:space-between;align-items:baseline}
+#name{font:700 22px var(--serif)}
+#rank{font:700 19px var(--serif);color:var(--ember)}
+.prog{height:6px;border-radius:3px;background:#1d1530;border:1px solid var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b9782a,var(--ember));transition:width .3s}
+header small{color:var(--mist);font-size:12px}
+.bal{text-align:center;font:700 clamp(44px,13vw,62px)/1 var(--serif);font-variant-numeric:lining-nums;text-shadow:0 0 26px rgba(232,169,77,.4)}
+.bal span{color:var(--ember);font-size:.6em;margin-right:8px}
+.pph{text-align:center;color:var(--mist);font-size:14px;margin-top:4px}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+#play{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.stage{flex:1;min-height:0;display:grid;place-items:center}
+.stage>*{grid-area:1/1}
+.rune{width:min(92vw,50vh);height:min(92vw,50vh);animation:spin 90s linear infinite}
+#cat{height:min(40vh,85vw);aspect-ratio:300/340;touch-action:none;cursor:pointer;transition:transform .12s ease-out}
+.idle{height:100%;animation:bob 4s ease-in-out infinite}
+.idle svg{width:100%;height:100%;filter:drop-shadow(0 10px 28px rgba(111,211,255,.22))}
+.orb{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-in-out infinite}
+.energy{display:grid;gap:6px;padding:0 2px}
+.etxt{display:flex;justify-content:space-between;font:600 16px var(--serif);color:#cfe9f7}
+.ebar{height:12px;border-radius:6px;background:#1a1330;border:1px solid var(--line);overflow:hidden}
+.ebar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2f7fc4,var(--arcane));transition:width .2s}
+.energy.no{animation:shake .3s}
+#up{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+h2{font:700 21px var(--serif);color:var(--ember);margin:14px 4px 2px}
+.row{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;width:100%;padding:12px 4px;background:none;border:0;border-bottom:1px solid rgba(232,169,77,.2);text-align:left}
+.row:active{background:rgba(232,169,77,.08)}
+.row.no{opacity:.45}
+.ic{font-size:28px;text-align:center}
+.tx b{display:block;font:700 18px var(--serif)}
+.tx em{font-style:normal;color:var(--mist);font-size:13px}
+.pr{color:var(--ember);font-weight:600;font-size:15px;white-space:nowrap}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+nav button{padding:12px;border:1px solid var(--line);border-radius:12px;background:#150f27;color:var(--mist);font:700 17px var(--serif)}
+nav button.on{color:var(--ember);border-color:var(--ember);background:var(--dusk)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.plus{position:absolute;font:700 30px var(--serif);color:var(--ember);text-shadow:0 0 12px rgba(232,169,77,.8);transform:translate(-50%,-50%);animation:rise .8s ease-out forwards}
+.sp{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--arcane);box-shadow:0 0 8px var(--arcane);animation:sp .6s ease-out forwards}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translate(-50%,-16px);opacity:0;padding:10px 16px;border-radius:12px;background:var(--dusk);border:1px solid var(--ember);font-size:14px;text-align:center;max-width:90vw;transition:.3s;pointer-events:none;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes pulse{50%{transform:scale(1.18)}}
+@keyframes rise{to{transform:translate(-50%,-220%);opacity:0}}
+@keyframes sp{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){.rune,.idle,.orb{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="who"><b id="name">Странник</b><span id="rank">Ученик</span></div>
+    <div class="prog"><i id="pb"></i></div>
+    <small id="pt"></small>
+  </header>
+  <div>
+    <div class="bal"><span>✦</span><b id="coins">0</b></div>
+    <div class="pph" id="pph"></div>
+  </div>
+  <main>
+    <section id="play">
+      <div class="stage">
+        <svg class="rune" viewBox="0 0 400 400" aria-hidden="true">
+          <circle cx="200" cy="200" r="190" fill="none" stroke="#e8a94d" stroke-opacity=".35" stroke-width="1.5"/>
+          <circle cx="200" cy="200" r="172" fill="none" stroke="#6fd3ff" stroke-opacity=".3" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>
+          <circle cx="200" cy="200" r="150" fill="none" stroke="#e8a94d" stroke-opacity=".25" stroke-dasharray="40 10 4 10"/>
+          <path d="M200 30L347 285H53ZM200 370L53 115H347Z" fill="none" stroke="#9a90bd" stroke-opacity=".28"/>
+        </svg>
+        <div id="cat"><div class="idle">
+          <svg viewBox="0 0 300 340" role="img" aria-label="Кот-маг">
+            <defs>
+              <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e86ad"/><stop offset="1" stop-color="#4a4268"/></linearGradient>
+              <linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2a4c"/><stop offset="1" stop-color="#34112a"/></linearGradient>
+              <radialGradient id="ob"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#9fe6ff"/><stop offset="1" stop-color="#2a8fd0"/></radialGradient>
+            </defs>
+            <path d="M200 318C262 312 270 246 236 224" fill="none" stroke="#5b5280" stroke-width="16" stroke-linecap="round"/>
+            <path d="M234 124L242 334" stroke="#5a3d2b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M88 334C92 262 114 212 150 212C186 212 208 262 212 334Z" fill="url(#rb)" stroke="#e8a94d" stroke-opacity=".5"/>
+            <path d="M150 232V334" stroke="#e8a94d" stroke-opacity=".55" stroke-width="3"/>
+            <path d="M98 150L92 102L126 132Z" fill="#6c6490"/><path d="M202 150L208 102L174 132Z" fill="#6c6490"/>
+            <path d="M99 138L97 114L114 130Z" fill="#c98aa0"/><path d="M201 138L203 114L186 130Z" fill="#c98aa0"/>
+            <ellipse cx="150" cy="172" rx="54" ry="46" fill="url(#fur)"/>
+            <ellipse cx="130" cy="172" rx="9" ry="10" fill="#ffd36b"/><ellipse cx="170" cy="172" rx="9" ry="10" fill="#ffd36b"/>
+            <ellipse cx="130" cy="172" rx="2.4" ry="8" fill="#1a1020"/><ellipse cx="170" cy="172" rx="2.4" ry="8" fill="#1a1020"/>
+            <path d="M144 186H156L150 193Z" fill="#d98aa6"/>
+            <path d="M150 193Q143 202 135 197M150 193Q157 202 165 197" fill="none" stroke="#2a1d3a" stroke-width="2" stroke-linecap="round"/>
+            <path d="M112 188L80 180M112 194L80 198M188 188L220 180M188 194L220 198" stroke="#cfc8e6" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M114 212Q150 234 186 212" fill="none" stroke="#e8a94d" stroke-width="6" stroke-linecap="round"/>
+            <path d="M106 142L140 52Q146 26 170 34Q152 40 158 60L194 142Z" fill="url(#rb)" stroke="#e8a94d" stroke-opacity=".5"/>
+            <ellipse cx="150" cy="142" rx="68" ry="13" fill="#4a1a38" stroke="#e8a94d" stroke-opacity=".7"/>
+            <path d="M118 126Q150 136 182 126" fill="none" stroke="#e8a94d" stroke-width="6"/>
+            <path d="M150 82l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z" fill="#ffd36b"/>
+            <path d="M192 246L236 236" stroke="#5a1d3e" stroke-width="18" stroke-linecap="round"/>
+            <circle cx="238" cy="236" r="10" fill="#8e86ad"/>
+            <ellipse cx="104" cy="268" rx="13" ry="10" fill="#8e86ad"/>
+            <g class="orb"><circle cx="231" cy="108" r="22" fill="#6fd3ff" opacity=".25"/><circle cx="231" cy="108" r="14" fill="url(#ob)"/></g>
+            <path d="M216 120Q231 130 246 120" fill="none" stroke="#e8a94d" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div></div>
+      </div>
+      <div class="energy" id="en">
+        <div class="etxt"><span>Энергия</span><span id="et"></span></div>
+        <div class="ebar"><i id="eb"></i></div>
+      </div>
+    </section>
+    <section id="up" hidden><div id="list"></div></section>
+  </main>
+  <nav>
+    <button class="on" data-t="play">Кот</button>
+    <button data-t="up">Улучшения</button>
+  </nav>
+</div>
+<div id="fx"></div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const tg = window.Telegram && Telegram.WebApp;
+const ok = v => { try { return !!(tg && tg.isVersionAtLeast(v)); } catch (e) { return false; } };
+
+/* ---- Telegram ---- */
+if (tg) {
+  try {
+    tg.ready(); tg.expand();
+    tg.setHeaderColor('#0e0a18'); tg.setBackgroundColor('#0e0a18');
+    if (ok('7.7')) tg.disableVerticalSwipes(); // свайп вниз не закрывает игру
+  } catch (e) {}
+}
+const HF = ok('6.1');
+const buzz = (t, k) => { try { HF && tg.HapticFeedback[t + 'Occurred'](k); } catch (e) {} };
+const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+if (user && user.first_name) $('name').textContent = user.first_name;
+
+/* ---- Баланс игры: меняй цифры тут ---- */
+const RANKS = [[0,'Ученик'],[2e3,'Подмастерье'],[2e4,'Чародей'],[2e5,'Заклинатель'],[2e6,'Архимаг'],[2e7,'Верховный маг']];
+const TAP = [
+  {id:'power', ic:'🪄', n:'Сила заклинания', base:100, k:1.9, d:l => 'Тап даёт +' + (1 + l)},
+  {id:'cap',   ic:'🔋', n:'Запас энергии',   base:150, k:1.8, d:l => 'Максимум ' + (1000 + 500 * l)},
+  {id:'regen', ic:'🧘', n:'Медитация',       base:200, k:2,   d:l => 'Восстановление ' + (3 + l) + ' в секунду'}
+];
+const SRC = [
+  {id:'s1', ic:'📜', n:'Свиток искр',              p:30,   base:200},
+  {id:'s2', ic:'🔮', n:'Хрустальный шар',          p:90,   base:800},
+  {id:'s3', ic:'🦉', n:'Сова-фамильяр',            p:250,  base:2500},
+  {id:'s4', ic:'⚗️', n:'Алхимическая лаборатория', p:700,  base:8000},
+  {id:'s5', ic:'🏰', n:'Башня мага',               p:2000, base:25000},
+  {id:'s6', ic:'🌀', n:'Портал в бездну',          p:6000, base:80000}
+];
+const ALL = [...TAP, ...SRC];
+const OFFLINE_CAP = 3 * 3600; // максимум 3 часа дохода без игры
+
+/* ---- Состояние ---- */
+const KEY = 'catmage.v1';
+let S = {coins:0, total:0, energy:1000, t:Date.now(), lv:{}};
+const lv = id => S.lv[id] || 0;
+const maxE = () => 1000 + 500 * lv('cap');
+const perTap = () => 1 + lv('power');
+const regen = () => 3 + lv('regen');
+const pph = () => SRC.reduce((a, u) => a + u.p * lv(u.id), 0);
+const cost = u => Math.floor(u.base * Math.pow(u.k || 1.6, lv(u.id)));
+
+function fmt(n) {
+  n = Math.floor(n);
+  if (n < 1e4) return n.toLocaleString('ru-RU');
+  for (const [v, s] of [[1e9,'B'],[1e6,'M'],[1e3,'K']]) {
+    if (n >= v) return (n / v).toFixed(n / v < 100 ? 2 : 1).replace(/\.?0+$/, '') + s;
+  }
+  return n;
+}
+
+/* ---- Сохранение: localStorage + Telegram CloudStorage ---- */
+const parse = raw => { try { const d = JSON.parse(raw); if (d && typeof d.coins === 'number') return d; } catch (e) {} return null; };
+function save() { S.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function cloud() { try { if (ok('6.9')) tg.CloudStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ---- Отрисовка ---- */
+function draw() {
+  $('coins').textContent = fmt(S.coins);
+  $('pph').textContent = '+' + fmt(pph()) + ' в час';
+  const e = Math.floor(S.energy), m = maxE();
+  $('et').textContent = e + ' / ' + m;
+  $('eb').style.width = (e / m * 100) + '%';
+  let r = 0; RANKS.forEach((x, i) => { if (S.total >= x[0]) r = i; });
+  const nx = RANKS[r + 1];
+  $('rank').textContent = RANKS[r][1];
+  $('pb').style.width = nx ? ((S.total - RANKS[r][0]) / (nx[0] - RANKS[r][0]) * 100) + '%' : '100%';
+  $('pt').textContent = nx ? 'До ранга «' + nx[1] + '»: ' + fmt(S.total) + ' из ' + fmt(nx[0]) : 'Высший ранг';
+  if (!$('up').hidden) paint();
+}
+let q = 0;
+const sched = () => q || (q = requestAnimationFrame(() => { q = 0; draw(); }));
+
+/* ---- Улучшения ---- */
+function build() {
+  const el = $('list');
+  const sec = (title, arr) => {
+    const h = document.createElement('h2'); h.textContent = title; el.append(h);
+    arr.forEach(u => {
+      const b = document.createElement('button');
+      b.className = 'row'; b.dataset.id = u.id;
+      b.innerHTML = '<span class="ic">' + u.ic + '</span><span class="tx"><b>' + u.n + '</b><em></em></span><span class="pr"></span>';
+      b.onclick = () => buy(u);
+      el.append(b);
+    });
+  };
+  sec('Заклинания', TAP);
+  sec('Источники маны', SRC);
+}
+function paint() {
+  document.querySelectorAll('.row').forEach(b => {
+    const u = ALL.find(x => x.id === b.dataset.id), l = lv(u.id), c = cost(u);
+    b.querySelector('em').textContent = u.d ? u.d(l) : '+' + fmt(u.p) + ' в час за уровень' + (l ? ', уровень ' + l : '');
+    b.querySelector('.pr').textContent = '✦ ' + fmt(c);
+    b.classList.toggle('no', S.coins < c);
+  });
+}
+function buy(u) {
+  const c = cost(u);
+  if (S.coins < c) { buzz('notification', 'error'); return; }
+  S.coins -= c; S.lv[u.id] = lv(u.id) + 1;
+  buzz('notification', 'success');
+  draw(); save();
+}
+
+/* ---- Тап по коту ---- */
+const cat = $('cat'); let tiltT;
+cat.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (S.energy < 1) { const en = $('en'); en.classList.remove('no'); void en.offsetWidth; en.classList.add('no'); buzz('notification', 'error'); return; }
+  const n = perTap();
+  S.energy -= 1; S.coins += n; S.total += n;
+  const r = cat.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  cat.style.transform = 'perspective(500px) rotateX(' + (-y * 18) + 'deg) rotateY(' + (x * 18) + 'deg) scale(.96)';
+  clearTimeout(tiltT); tiltT = setTimeout(() => cat.style.transform = '', 120);
+  burst(e.clientX, e.clientY, n);
+  buzz('impact', 'light');
+  sched();
+});
+function burst(x, y, n) {
+  const f = $('fx');
+  if (f.childElementCount > 45) return;
+  const a = document.createElement('b');
+  a.className = 'plus'; a.textContent = '+' + n; a.style.left = x + 'px'; a.style.top = y + 'px';
+  f.append(a); setTimeout(() => a.remove(), 800);
+  for (let i = 0; i < 3; i++) {
+    const s = document.createElement('i'), ang = Math.random() * 6.28, d = 30 + Math.random() * 40;
+    s.className = 'sp';
+    s.style.cssText = 'left:' + x + 'px;top:' + y + 'px;--dx:' + Math.cos(ang) * d + 'px;--dy:' + Math.sin(ang) * d + 'px';
+    f.append(s); setTimeout(() => s.remove(), 600);
+  }
+}
+
+/* ---- Вкладки ---- */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  $('play').hidden = b.dataset.t !== 'play';
+  $('up').hidden = b.dataset.t !== 'up';
+  draw();
+});
+
+/* ---- Доход пока тебя нет ---- */
+let toastT;
+function toast(t) {
+  const e = $('toast'); e.textContent = t; e.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), 3500);
+}
+function catchUp() {
+  const dt = Math.min((Date.now() - S.t) / 1000, OFFLINE_CAP);
+  if (dt >= 10) {
+    const g = pph() * dt / 3600;
+    S.coins += g; S.total += g;
+    S.energy = Math.min(maxE(), S.energy + regen() * dt);
+    if (g >= 1) toast('Пока тебя не было: +' + fmt(g) + ' маны');
+  }
+  S.t = Date.now(); draw();
+}
+function boot(d) {
+  if (d) S = Object.assign({coins:0, total:0, energy:1000, t:Date.now(), lv:{}}, d);
+  catchUp();
+}
+
+/* ---- Старт ---- */
+build();
+let raw = null; try { raw = parse(localStorage.getItem(KEY)); } catch (e) {}
+const localT = raw ? raw.t : 0;
+boot(raw);
+if (ok('6.9')) {
+  try { tg.CloudStorage.getItem(KEY, (err, v) => { const c = !err && parse(v); if (c && c.t > localT) boot(c); }); } catch (e) {}
+}
+setInterval(() => {
+  const g = pph() / 3600;
+  S.coins += g; S.total += g;
+  S.energy = Math.min(maxE(), S.energy + regen());
+  draw();
+}, 1000);
+setInterval(save, 3000);
+setInterval(cloud, 15000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); cloud(); } else catchUp(); });
+addEventListener('pagehide', () => { save(); cloud(); });
+addEventListener('contextmenu', e => e.preventDefault());
+</script>
+</body>
+</html>
